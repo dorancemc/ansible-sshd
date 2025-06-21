@@ -1,0 +1,17 @@
+---
+
+- name: Gather service facts
+  ansible.builtin.service_facts:
+  listen: Reload SSH service
+
+- name: Set SSH service name fact
+  ansible.builtin.set_fact:
+    ssh_service_name: "{{ 'ssh' if ansible_facts.services['ssh.service'] is defined else 'sshd' }}"
+  listen: Reload SSH service
+
+- name: Reload SSH service
+  become: true
+  ansible.builtin.systemd_service:
+    name: "{{ ssh_service_name }}"
+    state: reloaded
+  listen: Reload SSH service

@@ -1,0 +1,23 @@
+---
+- name: Remove Google Authenticator PAM module
+  become: true
+  ansible.builtin.apt:
+    name: libpam-google-authenticator
+    state: absent
+
+- name: Remove Google Authenticator from SSH PAM configuration
+  become: true
+  ansible.builtin.lineinfile:
+    dest: /etc/pam.d/sshd
+    regexp: ".*pam_google_authenticator.*"
+    state: absent
+  notify: Reload SSH service
+
+- name: Re-enable common-auth in SSH PAM configuration
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/sshd
+    regexp: '^#?\s?@include common-auth'
+    line: "@include common-auth"
+    state: present
+  notify: Reload SSH service

@@ -1,0 +1,68 @@
+---
+# SSH Daemon Configuration Variables
+# =================================
+
+# Custom SSH configuration (overrides defaults)
+sshd_config: {}
+
+# Default SSH daemon configuration with security hardening
+sshd_config_default:
+  PermitRootLogin: "no"
+  Port: "22"
+  Protocol: 2
+  StrictModes: "yes"
+  SyslogFacility: "AUTH"
+  LogLevel: "INFO" # Changed from "VERBOSE" for better auditing
+  LoginGraceTime: 30s
+  MaxAuthTries: 3
+  MaxSessions: 10
+  MaxStartups: "5:20:40"
+  IgnoreUserKnownHosts: "yes"
+  UsePAM: "yes"
+  PasswordAuthentication: "no"
+  PermitEmptyPasswords: "no"
+  TCPKeepAlive: "no"
+  ClientAliveInterval: 300
+  ClientAliveCountMax: 3
+  PermitTunnel: "no"
+  AllowTcpForwarding: "no"
+  X11Forwarding: "no"
+  AllowAgentForwarding: "yes"
+  KerberosAuthentication: "no"
+  AuthenticationMethods: "publickey"
+  PubkeyAuthentication: "yes"
+  PubkeyAcceptedKeyTypes: sk-ssh-ed25519@openssh.com,ssh-ed25519
+  # PubkeyAuthOptions: "{{ 'touch-required verify-required' if ansible_distribution_version is version('22.04', '>=') else 'touch-required' }}"
+  KbdInteractiveAuthentication: "no"
+  AcceptEnv: "LANG LC_*"
+  # Cryptographic settings (modern algorithms only)
+  KexAlgorithms: curve25519-sha256
+  Ciphers: chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
+  MACs: hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com
+  HostKeyAlgorithms: ssh-ed25519
+  #########################################################
+  # Uncomment if using authorized keys command
+  # AuthorizedKeysCommand: /etc/ssh/authssh.sh %u
+  # AuthorizedKeysCommandUser: root
+  # AllowGroups: ""
+
+# TOTP Configuration
+# ==================
+sshd_totp_opt_in: false
+sshd_totp_address: ""
+
+# Default groups configuration
+sshd_groups_default: []
+
+# Additional custom groups
+sshd_groups: []
+  # Example configurations:
+  # - name: admin-users
+  #   AuthenticationMethods: publickey
+  #   PubkeyAcceptedKeyTypes: sk-ssh-ed25519@openssh.com,ssh-ed25519,rsa-sha2-512,rsa-sha2-256
+  #   AllowTcpForwarding: "yes"
+  # - name: restricted-access
+  #   Address: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  #   AuthenticationMethods: publickey
+  #   AllowTcpForwarding: "no"
+  #   X11Forwarding: "no"

@@ -1,0 +1,4 @@
+---
+
+_sshd_config: "{{ sshd_config_default | combine(sshd_config, recursive=True) }}"
+_sshd_groups: "{{ sshd_groups_default + sshd_groups }}"

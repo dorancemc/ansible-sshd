@@ -1,0 +1,32 @@
+# Ansible managed file - SSH daemon configuration
+# Generated on {{ ansible_date_time.iso8601 }}
+
+{% if sshd_additional_config_files is defined and sshd_additional_config_files|length > 0 %}
+Include /etc/ssh/sshd_config.d/*.conf
+{% endif %}
+
+# Subsystem configuration
+Subsystem sftp internal-sftp
+
+# Global SSH daemon configuration
+{% for key, value in _sshd_config.items() %}
+{% if value is iterable and value is not string %}
+{% for item in value %}
+{{ key }} {{ item }}
+{% endfor %}
+{% else %}
+{{ key }} {{ value }}
+{% endif %}
+{% endfor %}
+
+# Group-specific configurations
+{% for group in _sshd_groups %}
+# Configuration for group: {{ group.name }}
+Match Group {{ group.name }}{% if group.LocalPort is defined and group.LocalPort != "" %} LocalPort {{ group.LocalPort }}{% endif %}{% if group.Address is defined and group.Address != "" %} Address {{ group.Address }}{% endif %}
+
+{% for key, value in group.items() if key not in ['name','Address','LocalPort'] %}
+    {{ key }} {{ value }}
+{% endfor %}
+
+{% endfor %}
+# End of SSH daemon configuration

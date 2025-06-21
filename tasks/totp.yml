@@ -1,0 +1,25 @@
+---
+- name: Install Google Authenticator PAM module
+  become: true
+  ansible.builtin.apt:
+    name: libpam-google-authenticator
+    state: present
+
+- name: Configure PAM to use Google Authenticator for SSH
+  become: true
+  ansible.builtin.lineinfile:
+    dest: /etc/pam.d/sshd
+    regexp: ".*pam_google_authenticator.*"
+    line: "auth required pam_google_authenticator.so"
+    insertafter: ".*include common-auth.*"
+    state: present
+  notify: Reload SSH service
+
+- name: Disable common-auth in SSH PAM configuration
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/pam.d/sshd
+    regexp: "^@include common-auth"
+    line: "# @include common-auth"
+    state: present
+  notify: Reload SSH service

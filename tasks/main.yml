@@ -1,0 +1,11 @@
+---
+- name: Configure SSH daemon with custom settings
+  ansible.builtin.include_tasks: sshd.yml
+
+- name: Enable TOTP two-factor authentication for SSH
+  ansible.builtin.include_tasks: totp.yml
+  when: sshd_totp_opt_in
+
+- name: Disable TOTP two-factor authentication for SSH
+  ansible.builtin.include_tasks: totp_opt_out.yml
+  when: not sshd_totp_opt_in

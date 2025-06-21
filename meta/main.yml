@@ -1,0 +1,14 @@
+---
+
+galaxy_info:
+  author: Dorance Martinez
+  description: SSH daemon configuration and TOTP authentication
+  role_name: sshd
+  namespace: dorancemc
+  license: Apache-2.0
+  min_ansible_version: '2.16'
+  platforms:
+    - name: Ubuntu
+      versions:
+        - all
+  galaxy_tags: [sshd]

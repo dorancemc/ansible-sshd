@@ -1,0 +1,99 @@
+---
+
+- name: Deploy SSH daemon configuration from template
+  become: true
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: /etc/ssh/sshd_config
+    backup: true
+    mode: '0644'
+    owner: root
+    group: root
+  register: _tmp_sshd
+
+- name: Validate SSH daemon configuration syntax
+  become: true
+  ansible.builtin.command: sshd -t -f /etc/ssh/sshd_config
+  changed_when: false
+  ignore_errors: true
+  register: _sshd_config_validation
+
+- name: Display configuration validation results
+  ansible.builtin.debug:
+    msg: |
+      SSH Configuration Validation Results:
+      - Status: {{ 'PASSED' if _sshd_config_validation.rc == 0 else 'FAILED' }}
+      - Return Code: {{ _sshd_config_validation.rc }}
+      {% if _sshd_config_validation.stderr_lines | length > 0 %}
+      - Errors: {{ _sshd_config_validation.stderr_lines | join(', ') }}
+      {% endif %}
+  when: _tmp_sshd.changed
+
+- name: Restart SSH daemon service if configuration is valid
+  become: true
+  ansible.builtin.systemd:
+    name: ssh
+    state: restarted
+  when:
+    - _sshd_config_validation.rc == 0
+    - _tmp_sshd.changed
+
+- name: Restore previous SSH configuration if validation failed
+  become: true
+  ansible.builtin.copy:
+    src: "{{ _tmp_sshd.backup_file }}"
+    dest: /etc/ssh/sshd_config
+    remote_src: true
+    mode: '0644'
+    owner: root
+    group: root
+  when:
+    - _sshd_config_validation.rc != 0
+    - _tmp_sshd.backup_file is defined
+
+- name: Remove SSH configuration backup file (cleanup)
+  become: true
+  ansible.builtin.file:
+    path: "{{ _tmp_sshd.backup_file }}"
+    state: absent
+  when:
+    - _tmp_sshd.backup_file is defined
+    - _tmp_sshd.changed
+    - _sshd_config_validation.rc == 0
+
+- name: Verify SSH daemon configuration is valid and applied
+  ansible.builtin.assert:
+    that:
+      - _sshd_config_validation.rc == 0
+    fail_msg: |
+      SSH configuration validation failed!
+
+      Errors found:
+      {{ _sshd_config_validation.stderr_lines | join('\n') }}
+
+      The original configuration has been restored.
+      Please check your SSH configuration variables and try again.
+    success_msg: "SSH configuration successfully validated and applied"
+  when:
+    - _tmp_sshd.changed
+
+- name: Test SSH service status after configuration change
+  become: true
+  ansible.builtin.systemd:
+    name: ssh
+  register: _ssh_service_status
+  when:
+    - _tmp_sshd.changed
+    - _sshd_config_validation.rc == 0
+
+- name: Display SSH service status
+  ansible.builtin.debug:
+    msg: |
+      SSH Service Status:
+      - Active: {{ _ssh_service_status.status.ActiveState | default('unknown') }}
+      - Loaded: {{ _ssh_service_status.status.LoadState | default('unknown') }}
+      - Sub State: {{ _ssh_service_status.status.SubState | default('unknown') }}
+  when:
+    - _tmp_sshd.changed
+    - _sshd_config_validation.rc == 0
+    - _ssh_service_status is defined
