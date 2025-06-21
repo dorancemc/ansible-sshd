@@ -36,3 +36,5 @@ Author Information
 ------------------
 
 Dorance Martinez dorancemc@gmail.com
+
+[![Validate Ansible Role](https://github.com/dorancemc/ansible-sshd/actions/workflows/validate.yml/badge.svg)](https://github.com/dorancemc/ansible-sshd/actions/workflows/validate.yml)
