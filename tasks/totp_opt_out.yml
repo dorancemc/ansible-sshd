@@ -1,7 +1,7 @@
 ---
 - name: Remove Google Authenticator PAM module
   become: true
-  ansible.builtin.apt:
+  ansible.builtin.package:
     name: libpam-google-authenticator
     state: absent
 

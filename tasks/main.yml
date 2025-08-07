@@ -1,4 +1,12 @@
 ---
+
+- name: Gather service facts
+  ansible.builtin.service_facts:
+
+- name: Set SSH service name fact
+  ansible.builtin.set_fact:
+    ssh_service_name: "{{ 'ssh' if ansible_facts.services['ssh.service'] is defined else 'sshd' }}"
+
 - name: Configure SSH daemon with custom settings
   ansible.builtin.include_tasks: sshd.yml
 

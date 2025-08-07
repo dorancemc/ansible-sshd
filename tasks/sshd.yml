@@ -32,7 +32,7 @@
 - name: Restart SSH daemon service if configuration is valid
   become: true
   ansible.builtin.systemd:
-    name: ssh
+    name: "{{ ssh_service_name }}"
     state: restarted
   when:
     - _sshd_config_validation.rc == 0
