@@ -48,7 +48,7 @@ sshd_config_default:
 
 # TOTP Configuration
 # ==================
-sshd_totp_opt_in: false
+# sshd_totp_opt_in: false
 sshd_totp_address: ""
 
 # Default groups configuration
@@ -66,3 +66,7 @@ sshd_groups: []
   #   AuthenticationMethods: publickey
   #   AllowTcpForwarding: "no"
   #   X11Forwarding: "no"
+
+# Additional custom configuration
+# sshd_extra_config:
+#   - DenyGroups cpaneldemo cpanelsuspendedDeny
