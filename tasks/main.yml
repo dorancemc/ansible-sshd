@@ -12,8 +12,8 @@
 
 - name: Enable TOTP two-factor authentication for SSH
   ansible.builtin.include_tasks: totp.yml
-  when: sshd_totp_opt_in
+  when: sshd_totp_opt_in is defined and sshd_totp_opt_in
 
 - name: Disable TOTP two-factor authentication for SSH
   ansible.builtin.include_tasks: totp_opt_out.yml
-  when: not sshd_totp_opt_in
+  when: sshd_totp_opt_in is defined and not sshd_totp_opt_in

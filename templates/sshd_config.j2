@@ -28,4 +28,10 @@ Match Group {{ group.name }}{% if group.LocalPort is defined and group.LocalPort
 {% endfor %}
 
 {% endfor %}
+
+{% if sshd_extra_config is defined and sshd_extra_config != "" %}
+{% for line in sshd_extra_config %}
+{{ line }}
+{% endfor %}
+{% endif %}
 # End of SSH daemon configuration
